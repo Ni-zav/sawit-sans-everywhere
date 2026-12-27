@@ -6,7 +6,8 @@ function rules(icons) {
   return `
 *:not(
   ${icons.size ? `:is(${[...icons].join(",")}),` : ""}
-  .katex *, .MathJax *, mjx-container *, .monaco-editor *, .ace_editor *, .xterm *,
+  .katex, .katex *, .MathJax, .MathJax *, mjx-container, mjx-container *,
+  .monaco-editor, .monaco-editor *, .ace_editor, .ace_editor *, .xterm, .xterm *,
   [class*="material-icons"], [class*="material-icons"] *,
   [class*="material-symbols"], [class*="material-symbols"] *,
   [class*="google-symbols"], [class*="google-symbols"] *,

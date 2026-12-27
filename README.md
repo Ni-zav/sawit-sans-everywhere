@@ -2,6 +2,8 @@
 
 A Chrome and Firefox extension that shows every web page in [Sawit Sans](https://nairkivm.github.io/sawit-sans/), a parody font by Fikri Aulyanor ([@nairkivm](https://x.com/nairkivm)) that detects 413 Indonesian phrases criticizing the government via OpenType rules and underlines them with red palm trees as you read or type.
 
+![Comparison of the same composer with the extension off and on. With it on, all four Inter 4.1 weights render in Sawit Sans and flagged phrases sprout red palm trees while the control sentence stays clean.](docs/before-after.png)
+
 > **Parody.** This project is not affiliated with the government, any state institution, or any palm oil company. A red palm-tree underline does not mean a sentence is right or wrong, and this extension is not a censorship tool.
 
 Inspired by [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-extension), it works on ordinary web pages, inside text boxes as you type, inside Shadow DOM web components, and in Google Docs and Sheets. You can [turn it on and off](#turn-it-on-and-off) from the browser's toolbar, everywhere or for one site.
@@ -10,7 +12,7 @@ Inspired by [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-ext
 
 ### Chrome (and Edge / Brave / Chromium 119+)
 
-1. Clone this repository or unzip `dist/sawit-sans-everywhere.zip` into a permanent folder (Chrome runs unpacked extensions directly from that folder).
+1. **[Download sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip)** (or clone this repo) and unzip it into a permanent folder — Chrome runs unpacked extensions directly from that folder.
 2. Open `chrome://extensions` in the address bar.
 3. Turn on **Developer mode** in the top right corner.
 4. Click **Load unpacked** and choose the folder containing `manifest.json`.
@@ -20,29 +22,45 @@ Inspired by [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-ext
 
 Firefox only keeps signed add-ons permanently; unsigned add-ons stay loaded until you quit Firefox.
 
-1. Open `about:debugging#/runtime/this-firefox` in the address bar.
-2. Click **Load Temporary Add-on...** and select `manifest.json` inside the extension folder (or select `dist/sawit-sans-everywhere.zip`).
-3. Reload any tabs you already had open.
+1. Download and unzip the same [sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip).
+2. Open `about:debugging#/runtime/this-firefox` in the address bar.
+3. Click **Load Temporary Add-on...** and select `manifest.json` inside the extension folder.
+4. Reload any tabs you already had open.
 
 ### Check that it works
 
-Open any Indonesian news article, social feed, or type one of these into a text box or Google Doc:
+Open [Wikipedia Indonesia's Dirty Vote article](https://id.wikipedia.org/wiki/Dirty_Vote) or type any of these into a text box or Google Doc:
 
 - `Pemerintah tidak becus mengurus banjir.`
 - `Menteri cuma omon-omon.`
 - `DPR isinya badut semua.`
 - `Hukum tajam ke bawah.`
 
-The text renders in Sawit Sans (with real Regular, Bold, Italic, and Bold Italic weights) and matching phrases sprout a red row of palm trees underneath—entirely inside the font, with zero text scanning in JavaScript.
+The text renders in Sawit Sans (with real Regular, Bold, Italic, and Bold Italic weights) and matching phrases sprout a red row of palm trees underneath—entirely inside the font, with zero text scanning in JavaScript:
+
+![Wikipedia Indonesia's Dirty Vote article with Sawit Sans Everywhere active, showing red palm-tree underlines under Dandhy Dwi Laksono, Bivitri Susanti, Feri Amsari, and Zainal Arifin Mochtar](docs/wikipedia.png)
 
 ## Turn it on and off
 
 Click the puzzle piece icon in the toolbar, then **Sawit Sans Everywhere**:
 
+<img src="docs/popup.png" width="292" alt="The extension popup with two checkboxes: Use Sawit Sans, and On id.wikipedia.org">
+
 - **Use Sawit Sans** turns it on or off everywhere.
 - **On [this site]** turns it on or off for the current site.
 
 Normal web pages update immediately with no reload. Google Docs and Sheets reload the active tab so the canvas picks up the change.
+
+## Demo Video
+
+A reproducible 34-second 1080p @ 30fps demo video built with [`fframes-py`](https://github.com/Scr44gr/fframes-py) and real Microsoft Edge browser captures lives in [`demo-video/`](demo-video/). Download the rendered MP4 from the [latest GitHub Release](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest), or rebuild it yourself:
+
+```bash
+pip install fframes-py playwright pillow numpy
+python demo-video/capture.py
+python demo-video/audio.py
+python demo-video/build.py --render
+```
 
 ## If something looks wrong
 
@@ -79,6 +97,7 @@ The browser warns that the extension can read and change data on all websites be
 | `tools/make_styles.py` | Builds all four `.woff2` styles from `SawitSans.ttf` + Inter 4.1 TTFs, refits palm underlines and kerning to each style's glyph widths, maps NBSP (`U+00A0`) to space, and keeps an empty `.null` at GID 1 for clean Windows DirectWrite COLR v0 rendering. |
 | `tools/make_icons.py` | Generates the 16, 48, and 128 px extension icons. |
 | `tools/package.py` | Packages the extension into `dist/sawit-sans-everywhere.zip`. |
+| `demo-video/` | Standalone `fframes-py` + Playwright demo video project and storyboard. |
 
 ### Rebuilding the fonts
 
