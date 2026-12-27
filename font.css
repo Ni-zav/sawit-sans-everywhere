@@ -1,0 +1,39 @@
+/* Restricted to the codepoints Sawit Sans covers (Basic Latin, NBSP, common punctuation),
+   so icon fonts in the private-use range, emojis, and non-Latin scripts keep their own glyphs.
+   All four styles are built by tools/make_styles.py. */
+@font-face {
+  font-family: "Sawit Sans";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/SawitSans.woff2") format("woff2"),
+       url("moz-extension://__MSG_@@extension_id__/fonts/SawitSans.woff2") format("woff2");
+  font-weight: 100 599;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "Sawit Sans";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/SawitSans-Bold.woff2") format("woff2"),
+       url("moz-extension://__MSG_@@extension_id__/fonts/SawitSans-Bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "Sawit Sans";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/SawitSans-Italic.woff2") format("woff2"),
+       url("moz-extension://__MSG_@@extension_id__/fonts/SawitSans-Italic.woff2") format("woff2");
+  font-weight: 100 599;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "Sawit Sans";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/SawitSans-BoldItalic.woff2") format("woff2"),
+       url("moz-extension://__MSG_@@extension_id__/fonts/SawitSans-BoldItalic.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}

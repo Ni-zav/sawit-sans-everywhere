@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Sawit Sans Everywhere",
+  "version": "1.0.0",
+  "description": "Shows every page in Sawit Sans, the parody font that underlines government criticism with palm trees. Works on web & Google Docs.",
+  "minimum_chrome_version": "119",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sawit-sans-everywhere@sawit-sans.ext",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "Sawit Sans Everywhere",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["font.css"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["shadow-main.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://docs.google.com/*"],
+      "js": ["docs-main.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*.woff2"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

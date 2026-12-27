@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+demo-video/captures/
+demo-video/out/
+demo-video/assets/fonts/
