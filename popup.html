@@ -1,18 +1,75 @@
 <!doctype html>
+<html lang="id">
 <meta charset="utf-8">
 <title>Sawit Sans Everywhere</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { width: 260px; margin: 0; padding: 14px 16px; font: 14px/1.4 system-ui, sans-serif; }
-  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; cursor: pointer; }
-  input { width: 17px; height: 17px; margin: 0; accent-color: #e61a1a; }
-  #site { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  p { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-size: 12px; opacity: .75; }
-  .note { border-top: 0; padding-top: 0; margin-top: 6px; font-size: 11px; opacity: .65; }
-  a { color: inherit; }
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5ec;
+    --fg: #0e0e0c;
+    --muted: #5f5d54;
+    --rule: #d8d5c8;
+    --red: #e61a1a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --fg: #f6f5ec;
+      --muted: #a8a59a;
+      --rule: #2e2d29;
+    }
+  }
+  body {
+    width: 260px;
+    margin: 0;
+    padding: 14px 16px 15px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.45 system-ui, -apple-system, sans-serif;
+  }
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    cursor: pointer;
+  }
+  input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+  input:disabled { cursor: not-allowed; }
+  #site {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  p {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .note {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  a {
+    color: var(--fg);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
 </style>
-<label><span>Use Sawit Sans</span><input type="checkbox" id="enabled"></label>
+<label><span>Pakai Sawit Sans</span><input type="checkbox" id="enabled"></label>
 <label id="siteRow"><span id="site"></span><input type="checkbox" id="siteOn"></label>
-<p>Font: <a href="https://github.com/nairkivm/sawit-sans" target="_blank" rel="noreferrer">Sawit Sans</a> by Fikri Aulyanor (<a href="https://x.com/nairkivm" target="_blank" rel="noreferrer">@nairkivm</a>). Letters from Inter.</p>
-<p class="note">Parody. Not affiliated with any government, state institution, or palm oil company.</p>
+<p>Font: <a href="https://github.com/nairkivm/sawit-sans" target="_blank" rel="noreferrer">Sawit Sans</a> oleh Fikri Aulyanor (<a href="https://x.com/nairkivm" target="_blank" rel="noreferrer">@nairkivm</a>). Bentuk huruf dari Inter.</p>
+<p class="note">Parodi. Tidak berafiliasi dengan pemerintah, lembaga negara, atau perusahaan sawit mana pun.</p>
 <script src="popup.js"></script>

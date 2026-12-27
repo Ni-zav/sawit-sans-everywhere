@@ -1,59 +1,59 @@
 # Sawit Sans Everywhere
 
-A Chrome and Firefox extension that shows every web page in [Sawit Sans](https://nairkivm.github.io/sawit-sans/), a parody font by Fikri Aulyanor ([@nairkivm](https://x.com/nairkivm)) that detects 413 Indonesian phrases criticizing the government via OpenType rules and underlines them with red palm trees as you read or type.
+Ekstensi Chrome dan Firefox yang menampilkan setiap halaman web dalam [Sawit Sans](https://nairkivm.github.io/sawit-sans/), font parodi karya Fikri Aulyanor ([@nairkivm](https://x.com/nairkivm)) yang mendeteksi 413 frasa kritik ke pemerintah lewat aturan OpenType lalu menggarisbawahinya dengan barisan pohon sawit merah.
 
-![Comparison of the same composer with the extension off and on. With it on, all four Inter 4.1 weights render in Sawit Sans and flagged phrases sprout red palm trees while the control sentence stays clean.](docs/before-after.png)
+![Perbandingan dua catatan yang sama saat ekstensi mati dan nyala. Saat nyala, frasa seperti tidak becus, omon-omon, badut, dan tajam ke bawah mendapat garis bawah pohon sawit merah, sedangkan kalimat pembanding bersih.](docs/before-after.png)
 
-> **Parody.** This project is not affiliated with the government, any state institution, or any palm oil company. A red palm-tree underline does not mean a sentence is right or wrong, and this extension is not a censorship tool.
+> **Parodi.** Proyek ini tidak berafiliasi dengan pemerintah, lembaga negara, atau perusahaan sawit mana pun. Garis merah bukan penilaian benar atau salah, dan ekstensi ini bukan alat sensor.
 
-Inspired by [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-extension), it works on ordinary web pages, inside text boxes as you type, inside Shadow DOM web components, and in Google Docs and Sheets. You can [turn it on and off](#turn-it-on-and-off) from the browser's toolbar, everywhere or for one site.
+Terinspirasi dari [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-extension). Bekerja di halaman web biasa, di dalam kotak ketik saat kamu mengetik, di Shadow DOM, serta di Google Docs dan Sheets. Kamu bisa [menyalakan dan mematikannya](#nyalakan-dan-matikan) langsung dari toolbar, untuk semua situs atau satu situs saja.
 
-## Install
+## Pasang
 
-### Chrome (and Edge / Brave / Chromium 119+)
+### Chrome (juga Edge / Brave / Chromium 119+)
 
-1. **[Download sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip)** (or clone this repo) and unzip it into a permanent folder — Chrome runs unpacked extensions directly from that folder.
-2. Open `chrome://extensions` in the address bar.
-3. Turn on **Developer mode** in the top right corner.
-4. Click **Load unpacked** and choose the folder containing `manifest.json`.
-5. Reload any tabs you already had open.
+1. **[Unduh sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip)** (atau clone repo ini) lalu ekstrak ke folder permanen. Chrome menjalankan ekstensi langsung dari folder itu.
+2. Buka `chrome://extensions` di bilah alamat.
+3. Nyalakan **Developer mode** di pojok kanan atas.
+4. Klik **Load unpacked**, lalu pilih folder yang langsung berisi `manifest.json`.
+5. Muat ulang tab yang sudah terbuka.
 
 ### Firefox (140+)
 
-Firefox only keeps signed add-ons permanently; unsigned add-ons stay loaded until you quit Firefox.
+Firefox hanya menyimpan add-on yang ditandatangani Mozilla. Add-on yang belum ditandatangani akan hilang saat Firefox ditutup dan perlu dimuat ulang.
 
-1. Download and unzip the same [sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip).
-2. Open `about:debugging#/runtime/this-firefox` in the address bar.
-3. Click **Load Temporary Add-on...** and select `manifest.json` inside the extension folder.
-4. Reload any tabs you already had open.
+1. Unduh dan ekstrak file yang sama: [sawit-sans-everywhere.zip](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest/download/sawit-sans-everywhere.zip).
+2. Buka `about:debugging#/runtime/this-firefox`.
+3. Klik **Load Temporary Add-on...**, lalu pilih `manifest.json` di dalam folder ekstensi.
+4. Muat ulang tab yang sudah terbuka.
 
-### Check that it works
+### Cek apakah berhasil
 
-Open [Wikipedia Indonesia's Dirty Vote article](https://id.wikipedia.org/wiki/Dirty_Vote) or type any of these into a text box or Google Doc:
+Buka artikel Wikipedia Indonesia [Dirty Vote](https://id.wikipedia.org/wiki/Dirty_Vote), atau ketik salah satu kalimat ini di kotak ketik maupun Google Docs:
 
 - `Pemerintah tidak becus mengurus banjir.`
 - `Menteri cuma omon-omon.`
 - `DPR isinya badut semua.`
 - `Hukum tajam ke bawah.`
 
-The text renders in Sawit Sans (with real Regular, Bold, Italic, and Bold Italic weights) and matching phrases sprout a red row of palm trees underneath—entirely inside the font, with zero text scanning in JavaScript:
+Teksnya berubah ke Sawit Sans (lengkap dengan bobot Regular, Bold, Italic, dan Bold Italic asli) dan frasa yang cocok langsung ditandai barisan pohon sawit merah — sepenuhnya kerja font, tanpa skrip pemindai teks:
 
-![Wikipedia Indonesia's Dirty Vote article with Sawit Sans Everywhere active, showing red palm-tree underlines under Dandhy Dwi Laksono, Bivitri Susanti, Feri Amsari, and Zainal Arifin Mochtar](docs/wikipedia.png)
+![Artikel Wikipedia Indonesia Dirty Vote dengan Sawit Sans Everywhere aktif, menampilkan garis bawah pohon sawit merah di bawah nama Dandhy Dwi Laksono, Bivitri Susanti, Feri Amsari, dan Zainal Arifin Mochtar](docs/wikipedia.png)
 
-## Turn it on and off
+## Nyalakan dan matikan
 
-Click the puzzle piece icon in the toolbar, then **Sawit Sans Everywhere**:
+Klik ikon kepingan puzzle di toolbar browser, lalu pilih **Sawit Sans Everywhere**:
 
-<img src="docs/popup.png" width="292" alt="The extension popup with two checkboxes: Use Sawit Sans, and On id.wikipedia.org">
+<img src="docs/popup.png" width="292" alt="Popup ekstensi dengan dua centang: Pakai Sawit Sans dan Di id.wikipedia.org">
 
-- **Use Sawit Sans** turns it on or off everywhere.
-- **On [this site]** turns it on or off for the current site.
+- **Pakai Sawit Sans** menyalakan atau mematikan ekstensi di semua situs.
+- **Di [situs ini]** menyalakan atau mematikan ekstensi khusus untuk situs yang sedang dibuka.
 
-Normal web pages update immediately with no reload. Google Docs and Sheets reload the active tab so the canvas picks up the change.
+Halaman biasa langsung berubah tanpa muat ulang. Khusus Google Docs dan Sheets, tab aktif memuat ulang dirinya sendiri.
 
-## Demo Video
+## Video demo
 
-A reproducible 34-second 1080p @ 30fps demo video built with [`fframes-py`](https://github.com/Scr44gr/fframes-py) and real Microsoft Edge browser captures lives in [`demo-video/`](demo-video/). Download the rendered MP4 from the [latest GitHub Release](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest), or rebuild it yourself:
+Video demo 32 detik (1080p, 30 fps) dibuat dengan [`fframes-py`](https://github.com/Scr44gr/fframes-py) dan rekaman browser Microsoft Edge asli di folder [`demo-video/`](demo-video/). Unduh MP4 hasilnya dari [rilis GitHub terbaru](https://github.com/Ni-zav/sawit-sans-everywhere/releases/latest), atau bangun ulang sendiri:
 
 ```bash
 pip install fframes-py playwright pillow numpy
@@ -62,46 +62,46 @@ python demo-video/audio.py
 python demo-video/build.py --render
 ```
 
-## If something looks wrong
+## Kalau ada yang aneh
 
-| What you see | What to do |
+| Gejala | Solusi |
 | --- | --- |
-| "Manifest file is missing or unreadable" | Pick the folder that directly contains `manifest.json`. |
-| Nothing changed on a page | Reload the tab. Browsers block extensions on internal pages (`chrome://`, `about:`, browser web stores). |
-| The font changed but no palm trees appear | The page may not contain any of Sawit Sans's 413 phrases/triggers. Try typing `Pemerintah tidak becus mengurus banjir.` into a text box. |
-| Nothing changes on local `file://` pages | In `chrome://extensions`, open **Details** for Sawit Sans Everywhere and enable **Allow access to file URLs**. |
-| A site looks broken | Turn the extension off for that site from the toolbar popup. |
+| "Manifest file is missing or unreadable" | Salah pilih folder. Pilih folder yang langsung berisi `manifest.json`. |
+| Tidak ada yang berubah di suatu halaman | Muat ulang tab. Browser memblokir ekstensi di halaman internal (`chrome://`, `about:`, toko ekstensi). |
+| Huruf berubah tapi tidak ada pohon sawit | Halaman tersebut mungkin tidak memuat frasa dari daftar 413 frasa Sawit Sans. Coba ketik `Pemerintah tidak becus mengurus banjir.` di kotak ketik. |
+| Tidak bekerja di file lokal (`file://`) | Di `chrome://extensions`, buka **Details** untuk Sawit Sans Everywhere lalu nyalakan **Allow access to file URLs**. |
+| Tampilan situs jadi rusak | Matikan ekstensi khusus untuk situs itu lewat popup di toolbar. |
 
-## What to expect
+## Yang perlu diketahui
 
-- **Everything happens inside the font.** Sawit Sans uses OpenType `calt` (contextual alternates) and `COLR`/`CPAL` color layers. Your text is never altered, censored, logged, or sent anywhere.
-- **Line breaks can split a match.** Because browsers shape text line-by-line, a phrase or trigger that wraps onto the next line may lose part of its underline.
-- **Subtle sarcasm and slang won't match**, and triggers must appear before general criticism phrases in the same sentence.
-- **Math, code editors, terminals, and icon fonts keep their own fonts.** The extension skips KaTeX, MathJax, Monaco, Ace, xterm, common icon font classes, and icon-font selectors from readable stylesheets, and restricts `@font-face` `unicode-range` to the exact codepoints Sawit Sans covers.
-- **Google Docs and Sheets** swap the canvas font inside `CanvasRenderingContext2D` calls so line wrapping and multi-word phrase shaping work on your screen without modifying the actual document.
+- **Semuanya terjadi di dalam font.** Sawit Sans memakai aturan OpenType `calt` (contextual alternates) dan lapisan warna `COLR`/`CPAL`. Teks tidak diubah, disensor, dicatat, atau dikirim ke mana pun.
+- **Ganti baris bisa memotong garis.** Karena browser membentuk teks per baris, frasa atau pemicu yang terpotong ke baris berikutnya bisa kehilangan sebagian garisnya.
+- **Sarkasme dan slang halus masih lolos**, dan kata pemicu (`pemerintah`, `menteri`, `dpr`, dll.) harus muncul sebelum frasa umum dalam kalimat yang sama.
+- **Matematika, editor kode, terminal, dan font ikon dibiarkan utuh.** Ekstensi melewati KaTeX, MathJax, Monaco, Ace, xterm, kelas ikon umum, serta selektor font ikon dari stylesheet yang bisa dibaca. Rentang `unicode-range` di `@font-face` juga dibatasi tepat ke karakter yang dimiliki Sawit Sans.
+- **Google Docs dan Sheets** menukar font langsung di panggilan `CanvasRenderingContext2D` dan menggabungkan kata yang terpisah per spasi agar frasa tetap terbaca di layar tanpa mengubah isi dokumen asli.
 
-## Privacy
+## Privasi
 
-The browser warns that the extension can read and change data on all websites because it injects the font stylesheet across pages. It has no server, makes no network requests, and collects nothing—only your on/off toggles are saved locally in `chrome.storage.local`.
+Browser menampilkan peringatan bahwa ekstensi dapat membaca dan mengubah data di semua situs karena ekstensi menyuntikkan stylesheet font ke tiap halaman. Ekstensi ini tidak punya server, tidak membuat permintaan jaringan, dan tidak mengumpulkan data apa pun. Hanya pilihan nyala/mati yang disimpan secara lokal di `chrome.storage.local`.
 
-## How it works
+## Cara kerja
 
-| File | Job |
+| File | Tugas |
 | --- | --- |
-| `manifest.json` | MV3 manifest compatible with both Chrome and Firefox. |
-| `font.css` | Registers all four `Sawit Sans` font faces (Regular, Bold, Italic, Bold Italic). |
-| `content.js` | Applies Sawit Sans across documents and shadow roots, handles toggles, and skips icon/code/math selectors. |
-| `shadow-main.js` | Notifies `content.js` when a page attaches a new shadow root. |
-| `docs-main.js` | Swaps the canvas font on Google Docs and Sheets and joins justified words so phrases shape together. |
-| `popup.html` / `popup.js` | Toolbar popup for global and per-site toggles. |
-| `tools/make_styles.py` | Builds all four `.woff2` styles from `SawitSans.ttf` + Inter 4.1 TTFs, refits palm underlines and kerning to each style's glyph widths, maps NBSP (`U+00A0`) to space, and keeps an empty `.null` at GID 1 for clean Windows DirectWrite COLR v0 rendering. |
-| `tools/make_icons.py` | Generates the 16, 48, and 128 px extension icons. |
-| `tools/package.py` | Packages the extension into `dist/sawit-sans-everywhere.zip`. |
-| `demo-video/` | Standalone `fframes-py` + Playwright demo video project and storyboard. |
+| `manifest.json` | Manifest MV3 yang jalan di Chrome dan Firefox. |
+| `font.css` | Mendaftarkan empat gaya `Sawit Sans` (Regular, Bold, Italic, Bold Italic). |
+| `content.js` | Memasang Sawit Sans ke dokumen dan shadow root, menangani sakelar nyala/mati, serta melewati selektor ikon/kode/matematika. |
+| `shadow-main.js` | Memberi tahu `content.js` saat komponen web menambahkan shadow root baru. |
+| `docs-main.js` | Menukar font canvas di Google Docs dan Sheets supaya frasa multi-kata tetap ditandai. |
+| `popup.html` / `popup.js` | Popup toolbar untuk sakelar global dan per situs. |
+| `tools/make_styles.py` | Membangun empat file `.woff2` dari `SawitSans.ttf` + Inter 4.1, menyesuaikan lebar garis sawit dan kerning per gaya, memetakan NBSP (`U+00A0`) ke spasi biasa, dan menjaga `.null` kosong di GID 1 agar COLR v0 tampil bersih di Windows DirectWrite/Chrome. |
+| `tools/make_icons.py` | Membuat ikon ekstensi 16, 48, dan 128 px. |
+| `tools/package.py` | Membungkus ekstensi ke `dist/sawit-sans-everywhere.zip`. |
+| `demo-video/` | Proyek video demo `fframes-py` + rekaman Edge asli beserta storyboard. |
 
-### Rebuilding the fonts
+### Cara bangun ulang font
 
-Sawit Sans upstream ships only a Regular weight, and browsers cannot synthesize faux bold or faux italic on COLR/CPAL color fonts. To rebuild all four styles from upstream `SawitSans.ttf` and [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1):
+Sawit Sans asli hanya menyediakan Regular, dan browser tidak bisa menebalkan atau memiringkan font warna (`COLR`/`CPAL`) secara sintetis. Untuk membangun ulang keempat gaya dari `SawitSans.ttf` dan [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1):
 
 ```bash
 pip install fonttools brotli pillow
@@ -113,9 +113,9 @@ python tools/make_icons.py Inter-Bold.ttf
 python tools/package.py
 ```
 
-## Credits and licences
+## Kredit dan lisensi
 
-- [Sawit Sans](https://github.com/nairkivm/sawit-sans) by Fikri Aulyanor ([@nairkivm](https://x.com/nairkivm)) — try it at [nairkivm.github.io/sawit-sans](https://nairkivm.github.io/sawit-sans/).
-- Extension architecture derived from [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-extension) by [Nous Research](https://github.com/NousResearch) (MIT License).
-- Letter shapes from [Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1).
-- Extension code is licensed under the [MIT License](LICENSE). The font files in `fonts/` are licensed under the [SIL Open Font License 1.1](fonts/OFL.txt).
+- [Sawit Sans](https://github.com/nairkivm/sawit-sans) karya Fikri Aulyanor ([@nairkivm](https://x.com/nairkivm)) — coba di [nairkivm.github.io/sawit-sans](https://nairkivm.github.io/sawit-sans/).
+- Arsitektur ekstensi diturunkan dari [Slop Sans Everywhere](https://github.com/NousResearch/slop-sans-extension) oleh [Nous Research](https://github.com/NousResearch) (lisensi MIT).
+- Bentuk huruf dari [Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1).
+- Kode ekstensi berlisensi [MIT](LICENSE). File font di `fonts/` mengikuti [SIL Open Font License 1.1](fonts/OFL.txt).

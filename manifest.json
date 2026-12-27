@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sawit Sans Everywhere",
   "version": "1.0.0",
-  "description": "Shows every page in Sawit Sans, the parody font that underlines government criticism with palm trees. Works on web & Google Docs.",
+  "description": "Tampilkan setiap halaman web dengan Sawit Sans, font parodi yang menggarisbawahi kritik ke pemerintah dengan pohon sawit.",
   "minimum_chrome_version": "119",
   "browser_specific_settings": {
     "gecko": {

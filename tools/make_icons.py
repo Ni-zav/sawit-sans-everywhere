@@ -1,9 +1,9 @@
-"""Generate crisp 16, 48, and 128 px icons for Sawit Sans Everywhere.
+"""Membuat ikon ekstensi 16, 48, dan 128 px untuk Sawit Sans Everywhere.
 
-Draws a bold Inter 'S' above Sawit Sans's signature red ground line and palm-tree silhouettes
-on a rounded paper-white badge, supersampled for clean antialiasing at every toolbar size.
+Palet cetak editorial Sawit Sans: kertas hangat (#f6f5ec), tinta (#0e0e0c),
+merah sawit (#e61a1a), dan garis tepi halus (#d8d5c8).
 
-Usage: python tools/make_icons.py <path-to-Inter-Bold.ttf>
+Pakai: python tools/make_icons.py <path-ke-Inter-Bold.ttf>
 """
 
 import math
@@ -12,12 +12,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-RED = (230, 26, 26, 255)  # Matches Sawit Sans CPAL red (0.9, 0.1, 0.1)
-INK = (28, 47, 140, 255)  # Matches Sawit Sans demo notebook ink (#1c2f8c)
-PAPER = (250, 252, 255, 255)  # Matches Sawit Sans demo paper (#fafcff)
-BORDER = (183, 202, 240, 255)  # Matches Sawit Sans demo rule (#b7caf0)
+PAPER = (246, 245, 236, 255)   # #f6f5ec
+INK = (14, 14, 12, 255)        # #0e0e0c
+RED = (230, 26, 26, 255)       # #e61a1a
+BORDER = (216, 213, 200, 255)  # #d8d5c8
 
-# Fronds & trunk proportions from nairkivm/sawit-sans (src/sawit_sans/glyphs.py).
+# Proporsi batang dan delapan pelepah dari nairkivm/sawit-sans (src/sawit_sans/glyphs.py).
 FRONDS = [
     ((0, 0.46), (0.34, 0.66), (0.50, 0.20), 0.052),
     ((0, 0.48), (0.46, 0.86), (0.64, 0.42), 0.052),
@@ -67,7 +67,7 @@ def render_icon(size, font_path):
     draw = ImageDraw.Draw(img)
 
     pad = round(w * 0.04)
-    radius = round(w * 0.22)
+    radius = round(w * 0.18)
     border_w = max(scale, round(w * 0.03))
     draw.rounded_rectangle(
         [pad, pad, w - pad, w - pad],
@@ -77,16 +77,14 @@ def render_icon(size, font_path):
         width=border_w,
     )
 
-    # Letter "S" in Inter Bold, positioned cleanly above the red palm underline.
     font_size = round(w * (0.64 if size >= 48 else 0.68))
     font = ImageFont.truetype(str(font_path), font_size)
     bbox = draw.textbbox((0, 0), "S", font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    tw = bbox[2] - bbox[0]
     tx = (w - tw) / 2 - bbox[0]
     ty = w * (0.11 if size >= 48 else 0.08) - bbox[1]
     draw.text((tx, ty), "S", font=font, fill=INK)
 
-    # Red ground line + row of palm trees (3 at 48/128 px, 2 bolder palms at 16 px).
     ground_y = w * 0.855
     line_h = max(scale, round(w * (0.045 if size >= 48 else 0.075)))
     x_left = w * 0.16
@@ -109,7 +107,7 @@ def render_icon(size, font_path):
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python tools/make_icons.py <path-to-Inter-Bold.ttf>")
+        raise SystemExit("Pakai: python tools/make_icons.py <path-ke-Inter-Bold.ttf>")
     font_path = Path(sys.argv[1])
     out_dir = Path(__file__).resolve().parents[1] / "icons"
     out_dir.mkdir(parents=True, exist_ok=True)

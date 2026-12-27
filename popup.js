@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
   const { enabled = true, pausedSites = [] } = await chrome.storage.local.get(["enabled", "pausedSites"]);
 
   $("enabled").checked = enabled;
-  $("site").textContent = `On ${host}`;
+  $("site").textContent = `Di ${host}`;
   $("siteOn").checked = !pausedSites.includes(host);
   $("siteOn").disabled = !enabled;
   $("siteRow").hidden = !host;
@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 
   async function save(change) {
     await chrome.storage.local.set(change);
-    // Google Docs picks its font once, while loading.
+    // Google Docs memuat pilihan font sekali saat halaman dibuka.
     if (host === "docs.google.com" && tab?.id != null) chrome.tabs.reload(tab.id);
   }
 
