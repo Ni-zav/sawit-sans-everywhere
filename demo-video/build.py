@@ -1,13 +1,14 @@
-"""Compile, preview, and render the Sawit Sans Everywhere 1080p demo video.
+"""Kompilasi, pratinjau, dan render video demo Sawit Sans Everywhere (1080p, 30 fps).
 
-Usage:
-  python demo-video/build.py --preview   # contact sheet + keyframe PNGs
-  python demo-video/build.py --render    # full 1920x1080 @ 30fps MP4 with audio
+Pakai:
+  python demo-video/build.py --preview   # contact sheet + frame kunci PNG
+  python demo-video/build.py --render    # render MP4 penuh H.264 + AAC faststart
 """
 
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def build_video(backend: str = "skia") -> Video:
     )
     missing = [str(p) for p in fonts if not p.is_file()]
     if missing:
-        raise SystemExit(f"Missing font files: {missing}. Run `python demo-video/capture.py` first.")
+        raise SystemExit(f"File font belum ada: {missing}. Jalankan `python demo-video/capture.py` dulu.")
 
     s1 = scene_01_intro.build()
     s2 = scene_02_wikipedia.build(CAPTURES_DIR)
@@ -75,7 +76,7 @@ def build_video(backend: str = "skia") -> Video:
     if soundtrack.is_file():
         children.append(Audio(source=soundtrack).at(0.0, duration=total))
     else:
-        print(f"Warning: {soundtrack} not found — rendering silent preview.")
+        print(f"Peringatan: {soundtrack} belum ada — pratinjau dirender tanpa suara.")
 
     return Video(
         resolution=(WIDTH, HEIGHT),
@@ -99,7 +100,7 @@ def make_contact_sheet(frames: list[tuple[float, Path]], out_path: Path, cols: i
     canvas = PILImage.new(
         "RGB",
         (cols * tw + (cols + 1) * pad, rows * (th + label_h) + (rows + 1) * pad),
-        (15, 23, 42),
+        (14, 14, 12),
     )
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.truetype(str(FONTS_DIR / "Inter-Bold.ttf"), 16)
@@ -109,16 +110,16 @@ def make_contact_sheet(frames: list[tuple[float, Path]], out_path: Path, cols: i
         y = pad + r * (th + label_h + pad)
         im = PILImage.open(img_path).convert("RGB").resize((tw, th), PILImage.Resampling.LANCZOS)
         canvas.paste(im, (x, y + label_h))
-        draw.text((x + 6, y + 5), f"t = {t:05.2f}s  (frame {round(t * FPS)})", font=font, fill=(226, 232, 240))
+        draw.text((x + 6, y + 5), f"t = {t:05.2f}s  (frame {round(t * FPS)})", font=font, fill=(246, 245, 236))
     canvas.save(out_path, optimize=True)
     print(f"Wrote {out_path} ({out_path.stat().st_size / 1024:.0f} KB)")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Sawit Sans Everywhere demo video.")
+    parser = argparse.ArgumentParser(description="Bangun video demo Sawit Sans Everywhere.")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--preview", action="store_true", help="Render contact sheet and keyframe PNGs.")
-    group.add_argument("--render", action="store_true", help="Render final 1080p MP4.")
+    group.add_argument("--preview", action="store_true", help="Render contact sheet dan frame kunci PNG.")
+    group.add_argument("--render", action="store_true", help="Render MP4 penuh 1080p.")
     parser.add_argument("--backend", default="skia", choices=("skia", "cpu", "vulkan"))
     args = parser.parse_args()
 
@@ -126,14 +127,16 @@ def main() -> None:
     video = build_video(backend=args.backend)
     total = video.composition.duration
     total_frames = round(total * FPS)
-    print(f"Compiling {WIDTH}x{HEIGHT} @ {FPS}fps ({total:.1f}s, {total_frames} frames) on backend={args.backend}...")
+    print(f"Kompilasi {WIDTH}x{HEIGHT} @ {FPS}fps ({total:.1f}s, {total_frames} frame) di backend={args.backend}...")
     compiled = video.compile()
 
     if args.preview:
-        sheet_times = (1.8, 3.8, 5.4, 6.4, 8.8, 12.2, 15.0, 19.0, 22.8, 26.6, 28.4, 32.0)
+        sheet_times = (1.6, 3.6, 5.2, 6.3, 8.8, 12.2, 16.0, 18.8, 22.8, 26.0, 27.6, 30.8)
         sheet_entries: list[tuple[float, Path]] = []
         preview_dir = OUT_DIR / "previews"
         preview_dir.mkdir(parents=True, exist_ok=True)
+        for old in preview_dir.glob("*.png"):
+            old.unlink()
         for t in sheet_times:
             idx = min(total_frames - 1, round(t * FPS))
             out_png = preview_dir / f"frame_{t:05.2f}s.png"
@@ -148,9 +151,8 @@ def main() -> None:
             concurrency=6,
         )
         raw_mp4 = OUT_DIR / "_raw_render.mp4"
-        print(f"Rendering {OUTPUT_MP4} (H.264 / libopenh264)...")
+        print(f"Merender {OUTPUT_MP4} (H.264 / libopenh264)...")
         compiled.render(raw_mp4, options=options)
-        import subprocess
         subprocess.run(
             [
                 "ffmpeg", "-v", "error", "-y",

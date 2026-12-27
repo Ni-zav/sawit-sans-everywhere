@@ -1,22 +1,20 @@
-"""Capture real Chromium/Edge screenshots and 30fps clips of Sawit Sans Everywhere.
+"""Rekam visual browser HiDPI asli untuk Sawit Sans Everywhere (tanpa UI slop).
 
-Uses Playwright with Microsoft Edge (--headless=new --load-extension=...) so every
-Sawit Sans visual comes straight from the live unpacked extension — zero fake CSS.
+Menggunakan Playwright + Microsoft Edge (--headless=new --load-extension=...) agar seluruh
+huruf dan garis bawah pohon sawit merah datang langsung dari ekstensi yang aktif.
 
-Outputs (under demo-video/captures/ and docs/):
+Keluaran (demo-video/captures/ dan docs/):
   captures/wiki_off.png, captures/wiki_on.png, ../docs/wikipedia.png
   captures/github_off.png, captures/github_on.png, captures/github_scroll.mp4
   captures/live_typing.mp4, captures/timing.json, ../docs/before-after.png
   captures/popup_on.png, captures/popup_site_off.png, ../docs/popup.png
 
-Usage:
+Pakai:
   python demo-video/capture.py
 """
 
 from __future__ import annotations
 
-import functools
-import http.server
 import io
 import json
 import math
@@ -39,8 +37,8 @@ CAPTURES_DIR = DEMO_DIR / "captures"
 DOCS_DIR = ROOT_DIR / "docs"
 FONTS_DIR = DEMO_DIR / "assets" / "fonts"
 
-VIEWPORT = {"width": 1440, "height": 860}
 FPS = 30
+TARGET_W, TARGET_H = 1660, 862
 
 WIKI_URL = "https://id.wikipedia.org/wiki/Dirty_Vote"
 GITHUB_URL = "https://github.com/Ni-zav/sawit-sans-everywhere"
@@ -52,263 +50,182 @@ REQUIRED_INTER_TTFS = (
     "Inter-BoldItalic.ttf",
 )
 
-COMPOSER_HTML = """<!doctype html>
+# Lembar kertas polos untuk perbandingan docs/before-after.png (mengacu slop-sans-extension).
+BEFORE_AFTER_HTML = """<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Sawit Sans — Live Composer</title>
+<title>Sawit Sans — Perbandingan</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
-    width: 1440px;
-    height: 860px;
+    width: 680px;
+    height: 440px;
     overflow: hidden;
-    background: #fafcff;
-    color: #162238;
+    background: #ffffff;
+    color: #111110;
     font-family: Georgia, "Times New Roman", serif;
   }
-  .banner {
-    background: #ffe838;
-    color: #1a1a1a;
-    padding: 10px 44px;
-    font-size: 16px;
-    border-bottom: 2px solid #e6cf20;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  main {
+    padding: 28px 34px;
   }
-  .page {
-    position: relative;
-    height: 816px;
-    padding: 36px 56px 28px 104px;
-    background:
-      linear-gradient(#f2a0a8, #f2a0a8) 72px 0 / 2px 100% no-repeat,
-      repeating-linear-gradient(
-        transparent 0 55px,
-        #dce6f7 55px 56px
-      ) 0 18px / 100% 100%,
-      #fafcff;
-  }
-  .meta {
-    font-size: 15px;
-    color: #53658a;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .composer-grid {
-    display: grid;
-    grid-template-columns: 1.52fr 0.78fr;
-    gap: 34px;
-    align-items: start;
-  }
-  .card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1.5px solid #cbd7ee;
-    border-radius: 14px;
-    padding: 26px 30px;
-    box-shadow: 0 10px 28px rgba(22, 34, 56, 0.06);
-  }
-  .field-label {
-    font-size: 13px;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  h2 {
     margin: 0 0 8px;
-  }
-  textarea#editor {
-    width: 100%;
-    height: 92px;
-    resize: none;
-    border: 2px solid #1c2f8c;
-    border-radius: 10px;
-    padding: 18px 20px;
-    font-family: Georgia, serif;
-    font-size: 32px;
-    line-height: 1.45;
-    color: #162238;
-    background: #fcfdff;
-    outline: none;
-    box-shadow: inset 5px 0 #1c2f8c;
-  }
-  .style-row {
-    margin-top: 20px;
-    padding-top: 14px;
-    border-top: 1px dashed #d5e0f4;
-  }
-  .style-tag {
-    display: inline-block;
-    font-size: 12px;
+    font-size: 20px;
     font-weight: 700;
-    color: #475569;
-    background: #eef2ff;
-    border: 1px solid #c7d2fe;
-    border-radius: 5px;
-    padding: 2px 8px;
-    margin-bottom: 6px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
   }
-  .sample {
+  h2 + p { margin-top: 0; }
+  section + section { margin-top: 26px; }
+  p {
     margin: 0;
-    font-size: 31px;
-    line-height: 1.62;
-    min-height: 54px;
-    color: #111827;
-    white-space: pre;
-  }
-  .sample.bold { font-weight: 700; }
-  .sample.italic { font-style: italic; }
-  .sample.bold-italic { font-weight: 700; font-style: italic; }
-  .sample.safe { font-size: 27px; color: #1f2937; }
-  .caret {
-    display: inline-block;
-    width: 3px;
-    height: 30px;
-    background: #1c2f8c;
-    vertical-align: -5px;
-    margin-left: 2px;
-  }
-  .side-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .side-card {
-    background: #ffffff;
-    border: 1.5px solid #cbd7ee;
-    border-radius: 14px;
-    padding: 20px 22px;
-    box-shadow: 0 8px 24px rgba(22, 34, 56, 0.05);
-  }
-  .side-card h3 {
-    margin: 0 0 10px;
     font-size: 18px;
-    font-weight: 700;
-    color: #1c2f8c;
-  }
-  .side-card p {
-    margin: 6px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: #475569;
-  }
-  .monaco-editor {
-    margin-top: 10px;
-    background: #0f172a;
-    color: #e2e8f0;
-    border-radius: 9px;
-    padding: 14px 16px;
-    font-family: "Consolas", "Courier New", monospace;
-    font-size: 15px;
-    line-height: 1.65;
-  }
-  .monaco-editor .kw { color: #7dd3fc; }
-  .monaco-editor .str { color: #fda4af; }
-  .monaco-editor .cmt { color: #94a3b8; }
-  .status-bar {
-    margin-top: 18px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    color: #475569;
-    padding: 0 4px;
-  }
-  .badge-safe {
-    color: #065f46;
-    background: #d1fae5;
-    border: 1px solid #6ee7b7;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 13px;
+    line-height: 1.72;
+    color: #1c1b18;
   }
 </style>
 </head>
 <body>
-  <div class="banner">
-    <span><strong>Sawit Sans Everywhere</strong> — zero page CSS, styled 100% by the browser extension.</span>
-    <span>Parody project · Pure OpenType calt + COLR</span>
-  </div>
-  <div class="page">
-    <div class="meta">Live typing composer · 4 Inter 4.1 weights · Shadow DOM · Code exclusion</div>
-    <div class="composer-grid">
-      <div class="card">
-        <p class="field-label">Editable textarea · Regular (400)</p>
-        <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Ketik keluhanmu di sini..."></textarea>
+  <main>
+    <section>
+      <h2>Catatan soal banjir</h2>
+      <p>Pemerintah tidak becus mengurus banjir tahun ini. Menteri cuma omon-omon, sementara DPR isinya badut semua. Publik merasa hukum tajam ke bawah.</p>
+    </section>
+    <section>
+      <h2>Catatan untuk tim</h2>
+      <p>Rapat dipindah ke pukul 10.30 karena kurirnya telat banget. Pemerintah tidak lambat mengirim balasan, jadi berkas Jumat sudah siap di folder bersama.</p>
+    </section>
+  </main>
+</body>
+</html>
+"""
 
-        <div class="style-row">
-          <span class="style-tag">Bold (700)</span>
-          <h2 class="sample bold" id="line2"></h2>
-        </div>
-        <div class="style-row">
-          <span class="style-tag">Italic (400i)</span>
-          <p class="sample italic" id="line3"></p>
-        </div>
-        <div class="style-row">
-          <span class="style-tag">Bold Italic (700i)</span>
-          <p class="sample bold-italic" id="line4"></p>
-        </div>
-        <div class="style-row">
-          <span class="style-tag">Control sentence (no flagged phrase)</span>
-          <p class="sample safe" id="line5"></p>
-        </div>
-      </div>
-
-      <div class="side-stack">
-        <div class="side-card">
-          <h3>Shadow DOM Web Component</h3>
-          <div id="shadow-host"></div>
-          <p>Extension discovers open &amp; closed shadow roots automatically without mutating page nodes.</p>
-        </div>
-
-        <div class="side-card">
-          <h3>Excluded: Code Editors</h3>
-          <div class="monaco-editor">
-            <div><span class="cmt">// .monaco-editor keeps monospace</span></div>
-            <div><span class="kw">const</span> msg = <span class="str">"Pemerintah tidak becus"</span>;</div>
-            <div><span class="kw">console</span>.log(msg);</div>
-          </div>
-          <p>KaTeX, MathJax, Monaco, Ace, xterm, and icon fonts stay untouched.</p>
-        </div>
-
-        <div class="side-card">
-          <h3>Privacy Guarantee</h3>
-          <p>No text scanning in JavaScript, no servers, no telemetry. Only your on/off toggles are stored locally.</p>
-          <p style="margin-top: 10px;"><span class="badge-safe">No data leaves your browser</span></p>
-        </div>
-      </div>
+# Lembar tulis editorial polos untuk klip mengetik langsung (830x431 @ 2x = 1660x862).
+TYPING_HTML = """<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sawit Sans — Mengetik Langsung</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 830px;
+    height: 431px;
+    overflow: hidden;
+    background: #ffffff;
+    color: #0e0e0c;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  main {
+    padding: 36px 56px 26px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  textarea#editor {
+    width: 100%;
+    height: 52px;
+    resize: none;
+    border: 0;
+    border-bottom: 1px solid #d8d5c8;
+    border-radius: 0;
+    padding: 4px 0 8px;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    line-height: 1.5;
+    color: #0e0e0c;
+    background: transparent;
+    outline: none;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eceae0;
+    min-height: 58px;
+  }
+  .sample {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.55;
+    color: #0e0e0c;
+    white-space: pre;
+    flex: 1;
+  }
+  .sample.bold { font-weight: 700; }
+  .sample.italic { font-style: italic; }
+  .sample.bold-italic { font-weight: 700; font-style: italic; }
+  .sample.safe { font-size: 22px; color: #3a3934; }
+  .meta {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    color: #828076;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 22px;
+    background: #0e0e0c;
+    vertical-align: -4px;
+    margin-left: 1px;
+  }
+  .monaco-editor {
+    margin-top: auto;
+    padding: 11px 16px;
+    background: #f4f3ec;
+    border: 1px solid #e2dfd4;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #2f2e29;
+  }
+  .monaco-editor .cmt { color: #78756a; }
+  .monaco-editor .kw { color: #1f3b73; }
+  .monaco-editor .str { color: #991b1b; }
+</style>
+</head>
+<body>
+  <main>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:1px solid #d8d5c8;padding-bottom:6px;">
+      <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Ketik keluhanmu..."></textarea>
+      <span class="meta">Regular 400</span>
     </div>
-    <div class="status-bar">
-      <span>Font engine: OpenType GSUB (calt) + COLR v0 / CPAL</span>
-      <span>Notice: palm trees sprout at the instant a phrase completes</span>
+    <div class="row">
+      <h2 class="sample bold" id="line2"></h2>
+      <span class="meta">Bold 700</span>
     </div>
-  </div>
+    <div class="row">
+      <p class="sample italic" id="line3"></p>
+      <span class="meta">Italic 400i</span>
+    </div>
+    <div class="row">
+      <p class="sample bold-italic" id="line4"></p>
+      <span class="meta">Bold Italic 700i</span>
+    </div>
+    <div class="row" style="border-bottom:0;">
+      <p class="sample safe" id="line5"></p>
+      <span class="meta">Tanpa kritik</span>
+    </div>
+    <div class="monaco-editor">
+      <span class="kw">const</span> msg = <span class="str">"Pemerintah tidak becus"</span>; <span class="cmt">// .monaco-editor tetap monospace</span>
+    </div>
+  </main>
   <script>
-    const host = document.getElementById("shadow-host");
-    const shadow = host.attachShadow({ mode: "open" });
-    shadow.innerHTML = `
-      <style>
-        .pill {
-          background: #fff1f2;
-          border: 1.5px solid #fecdd3;
-          border-radius: 10px;
-          padding: 14px 16px;
-          font-size: 21px;
-          line-height: 1.7;
-          color: #111827;
-        }
-      </style>
-      <div class="pill" id="shadow-text">Menteri cuma omon-omon.</div>
-    `;
-
     window.__setTypingState = (state) => {
       const ed = document.getElementById("editor");
       ed.value = state.line1;
       for (const id of ["line2", "line3", "line4", "line5"]) {
         const el = document.getElementById(id);
-        const text = state[id] || "";
-        el.textContent = text;
+        el.textContent = state[id] || "";
         if (state.active === id) {
           const caret = document.createElement("span");
           caret.className = "caret";
@@ -329,7 +246,6 @@ COMPOSER_HTML = """<!doctype html>
 
 
 def ensure_inter_fonts() -> None:
-    """Download Inter 4.1 TTFs into demo-video/assets/fonts/ if not already present."""
     FONTS_DIR.mkdir(parents=True, exist_ok=True)
     if all((FONTS_DIR / name).is_file() for name in REQUIRED_INTER_TTFS):
         return
@@ -340,7 +256,7 @@ def ensure_inter_fonts() -> None:
                 shutil.copyfile(cached / name, FONTS_DIR / name)
     if all((FONTS_DIR / name).is_file() for name in REQUIRED_INTER_TTFS):
         return
-    print(f"Downloading Inter 4.1 from {INTER_RELEASE_ZIP}...")
+    print(f"Mengunduh Inter 4.1 dari {INTER_RELEASE_ZIP}...")
     data = urllib.request.urlopen(INTER_RELEASE_ZIP, timeout=60).read()
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         for member in zf.namelist():
@@ -358,24 +274,19 @@ def count_red_pixels(img_path: Path) -> int:
 def encode_mp4(frames_dir: Path, output_mp4: Path, fps: int = FPS) -> None:
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
-        "ffmpeg",
-        "-v", "error",
-        "-y",
+        "ffmpeg", "-v", "error", "-y",
         "-framerate", str(fps),
         "-i", str(frames_dir / "frame_%05d.jpg"),
-        "-c:v", "libx264",
-        "-preset", "medium",
-        "-crf", "14",
-        "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart",
+        "-vf", f"scale={TARGET_W}:{TARGET_H}:flags=lanczos",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "14",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         str(output_mp4),
     ]
     subprocess.run(cmd, check=True)
     print(f"Encoded {output_mp4.name} ({output_mp4.stat().st_size / 1024:.0f} KB)")
 
 
-def launch_context(playwright, extension_on: bool, profile_dir: Path, viewport: dict | None = None):
-    vp = viewport or VIEWPORT
+def launch_context(playwright, extension_on: bool, profile_dir: Path, viewport: dict, scale: int = 2):
     args = [
         "--headless=new",
         "--hide-scrollbars",
@@ -393,12 +304,12 @@ def launch_context(playwright, extension_on: bool, profile_dir: Path, viewport: 
         channel="msedge",
         headless=False,
         args=args,
-        viewport=vp,
-        device_scale_factor=1,
+        viewport=viewport,
+        device_scale_factor=scale,
     )
 
 
-def wait_for_sawit(page, selector: str = "h1, p, body") -> str:
+def wait_for_sawit(page, selector: str = "h1, h2, p, body") -> str:
     page.evaluate("() => document.fonts.ready")
     page.wait_for_timeout(600)
     fam = page.evaluate(
@@ -410,55 +321,59 @@ def wait_for_sawit(page, selector: str = "h1, p, body") -> str:
         selector,
     )
     if "Sawit Sans" not in fam:
-        raise RuntimeError(f"Expected Sawit Sans extension to apply on {page.url}, got font-family={fam!r}")
+        raise RuntimeError(f"Sawit Sans belum aktif di {page.url}, font-family={fam!r}")
     return fam
 
 
-def clean_wiki_chrome(page) -> None:
-    """Scroll slightly only if a fundraising banner exists; hide nothing structural."""
+def hide_wiki_banner(page) -> None:
     page.evaluate(
         """() => {
             const banner = document.getElementById('siteNotice');
-            if (banner && banner.offsetHeight > 40) banner.style.display = 'none';
-            const popups = document.querySelectorAll('.vector-pinned-container, .centralnotice');
-            for (const p of popups) {
-                if (p.classList.contains('centralnotice')) p.style.display = 'none';
+            if (banner) banner.style.display = 'none';
+            for (const el of document.querySelectorAll('.centralnotice, #vector-page-tools-pinned-container')) {
+                el.style.display = 'none';
             }
         }"""
     )
 
 
 def capture_wikipedia(playwright, tmp_root: Path) -> None:
-    print("Capturing Wikipedia (OFF)...")
-    ctx_off = launch_context(playwright, extension_on=False, profile_dir=tmp_root / "wiki-off")
+    vp = {"width": 960, "height": 499}
+    print("Merekam Wikipedia Indonesia (OFF)...")
+    ctx_off = launch_context(playwright, extension_on=False, profile_dir=tmp_root / "wiki-off", viewport=vp, scale=2)
     try:
         page = ctx_off.new_page()
         page.goto(WIKI_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(1200)
-        clean_wiki_chrome(page)
-        page.evaluate("() => window.scrollTo(0, 110)")
-        page.wait_for_timeout(300)
-        page.screenshot(path=str(CAPTURES_DIR / "wiki_off.png"))
+        hide_wiki_banner(page)
+        page.evaluate("() => window.scrollTo(0, 74)")
+        page.wait_for_timeout(350)
+        raw_off = tmp_root / "wiki_off_raw.png"
+        page.screenshot(path=str(raw_off))
+        Image.open(raw_off).convert("RGB").resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS).save(CAPTURES_DIR / "wiki_off.png")
         print(f"  wiki_off.png red_px={count_red_pixels(CAPTURES_DIR / 'wiki_off.png')}")
     finally:
         ctx_off.close()
 
-    time.sleep(2.2)
-    print("Capturing Wikipedia (ON)...")
-    ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "wiki-on")
+    time.sleep(2.4)
+    print("Merekam Wikipedia Indonesia (ON)...")
+    ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "wiki-on", viewport=vp, scale=2)
     try:
         page = ctx_on.new_page()
         page.goto(WIKI_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(1200)
         fam = wait_for_sawit(page, "#firstHeading, .mw-parser-output p")
-        clean_wiki_chrome(page)
-        page.evaluate("() => window.scrollTo(0, 110)")
+        hide_wiki_banner(page)
+        page.evaluate("() => window.scrollTo(0, 74)")
         page.wait_for_timeout(600)
+        raw_on = tmp_root / "wiki_on_raw.png"
+        page.screenshot(path=str(raw_on))
+        img_on = Image.open(raw_on).convert("RGB").resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS)
         out = CAPTURES_DIR / "wiki_on.png"
-        page.screenshot(path=str(out))
-        red_px = count_red_pixels(out)
-        print(f"  wiki_on.png font={fam!r} red_px={red_px}")
-        shutil.copyfile(out, DOCS_DIR / "wikipedia.png")
+        img_on.save(out)
+        print(f"  wiki_on.png font={fam!r} red_px={count_red_pixels(out)}")
+        # Potongan rapat bersih untuk README.md (judul + paragraf pembuka + infobox).
+        img_on.crop((32, 0, 1628, 720)).save(DOCS_DIR / "wikipedia.png", optimize=True)
     finally:
         ctx_on.close()
 
@@ -468,107 +383,80 @@ def ease_in_out(t: float) -> float:
 
 
 def capture_github(playwright, tmp_root: Path) -> None:
-    print("Capturing GitHub repo (OFF)...")
-    ctx_off = launch_context(playwright, extension_on=False, profile_dir=tmp_root / "gh-off")
-    try:
-        page = ctx_off.new_page()
-        page.goto(GITHUB_URL, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(1800)
-        readme_y = page.evaluate(
-            """() => {
-                const el = document.querySelector('article.markdown-body');
-                return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64) : 480;
-            }"""
-        )
-        page.evaluate(f"() => window.scrollTo(0, {readme_y})")
-        page.wait_for_timeout(350)
-        page.screenshot(path=str(CAPTURES_DIR / "github_off.png"))
-        print(f"  github_off.png y={readme_y:.0f}")
-    finally:
-        ctx_off.close()
-
-    print("Capturing GitHub repo (ON + 30fps smooth scroll)...")
-    ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "gh-on")
+    vp = {"width": 1000, "height": 519}
+    print("Merekam GitHub (ON + scroll 30fps)...")
+    ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "gh-on", viewport=vp, scale=2)
     try:
         page = ctx_on.new_page()
         page.goto(GITHUB_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(2000)
         fam = wait_for_sawit(page, "article.markdown-body h1, article.markdown-body p")
-        max_scroll = page.evaluate(
-            "() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)"
-        )
-        readme_y = page.evaluate(
+        # Cari posisi bagian "Cek apakah berhasil" supaya akhir scroll tepat menyorot 4 kalimat contoh.
+        target_y = page.evaluate(
             """() => {
-                const el = document.querySelector('article.markdown-body');
-                return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64) : 480;
+                const headings = [...document.querySelectorAll('article.markdown-body h3, article.markdown-body h2')];
+                const h = headings.find(el => el.textContent.includes('Cek apakah berhasil'));
+                if (h) return Math.max(0, h.getBoundingClientRect().top + window.scrollY - 90);
+                const art = document.querySelector('article.markdown-body');
+                return art ? Math.max(0, art.getBoundingClientRect().top + window.scrollY - 40) : 700;
             }"""
         )
-        start_y = 0
-        end_y = min(max_scroll, readme_y + 560)
-        page.evaluate(f"() => window.scrollTo(0, {readme_y})")
+        max_scroll = page.evaluate("() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)")
+        start_y = 0.0
+        end_y = min(max_scroll, float(target_y))
+        page.evaluate(f"() => window.scrollTo(0, {end_y})")
         page.wait_for_timeout(500)
-        gh_on = CAPTURES_DIR / "github_on.png"
-        page.screenshot(path=str(gh_on))
-        print(f"  github_on.png font={fam!r} red_px={count_red_pixels(gh_on)} range=[{start_y:.0f}, {end_y:.0f}]")
+        raw_gh = tmp_root / "gh_on_raw.png"
+        page.screenshot(path=str(raw_gh))
+        Image.open(raw_gh).convert("RGB").resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS).save(CAPTURES_DIR / "github_on.png")
+        print(f"  github_on.png font={fam!r} red_px={count_red_pixels(CAPTURES_DIR / 'github_on.png')} range=[{start_y:.0f}, {end_y:.0f}]")
 
-        # Record 6.5s (195 frames) smooth scroll down the real GitHub repository page.
-        total_frames = 195
+        total_frames = 180  # 6.0 detik @ 30fps
         frames_dir = tmp_root / "gh-frames"
         frames_dir.mkdir(parents=True, exist_ok=True)
         for i in range(total_frames):
             t = i / (total_frames - 1)
-            # Brief hold at top (0..0.14) to show full repo + Octicons, smooth scroll, hold on README examples.
             if t < 0.14:
                 p = 0.0
-            elif t > 0.84:
+            elif t > 0.80:
                 p = 1.0
             else:
-                p = ease_in_out((t - 0.14) / 0.70)
+                p = ease_in_out((t - 0.14) / 0.66)
             y = start_y + (end_y - start_y) * p
             page.evaluate(f"() => window.scrollTo(0, {y:.2f})")
             page.wait_for_timeout(16)
-            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.jpg"), type="jpeg", quality=94)
+            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.jpg"), type="jpeg", quality=93)
         encode_mp4(frames_dir, CAPTURES_DIR / "github_scroll.mp4")
     finally:
         ctx_on.close()
 
 
 def make_before_after(off_path: Path, on_path: Path, out_path: Path) -> None:
-    """Create a crisp side-by-side OFF vs ON comparison matching slop-sans-extension's README."""
-    crop_box = (96, 108, 954, 754)
-    off_crop = Image.open(off_path).convert("RGB").crop(crop_box)
-    on_crop = Image.open(on_path).convert("RGB").crop(crop_box)
-
-    pad = 24
-    header_h = 54
-    cw, ch = off_crop.size
-    canvas = Image.new("RGB", (cw * 2 + pad * 3, ch + header_h + pad * 2), (241, 245, 249))
+    """Gabungan kertas putih polos kiri-kanan dengan satu garis pemisah tipis."""
+    off_im = Image.open(off_path).convert("RGB")
+    on_im = Image.open(on_path).convert("RGB")
+    cw, ch = off_im.size
+    header_h = 64
+    canvas = Image.new("RGB", (cw * 2 + 2, ch + header_h), (255, 255, 255))
     draw = ImageDraw.Draw(canvas)
-    bold_font = ImageFont.truetype(str(FONTS_DIR / "Inter-Bold.ttf"), 22)
+    font = ImageFont.truetype(str(FONTS_DIR / "Inter-Bold.ttf"), 24)
 
-    labels = [
-        ("Extension OFF  (original page font)", (71, 85, 105), pad),
-        ("Extension ON   (Sawit Sans Everywhere)", (230, 26, 26), pad * 2 + cw),
-    ]
-    for text, color, x in labels:
-        draw.rounded_rectangle([x, 16, x + cw, header_h + 6], radius=8, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
-        draw.ellipse([x + 16, 28, x + 30, 42], fill=color)
-        draw.text((x + 42, 21), text, font=bold_font, fill=(15, 23, 42))
-
-    canvas.paste(off_crop, (pad, header_h + pad))
-    canvas.paste(on_crop, (pad * 2 + cw, header_h + pad))
-    draw.rectangle([pad - 1, header_h + pad - 1, pad + cw, header_h + pad + ch], outline=(203, 213, 225), width=2)
-    draw.rectangle([pad * 2 + cw - 1, header_h + pad - 1, pad * 2 + cw * 2, header_h + pad + ch], outline=(230, 26, 26), width=2)
+    draw.text((68, 28), "Ekstensi mati", font=font, fill=(110, 108, 99))
+    draw.text((cw + 2 + 68, 28), "Ekstensi nyala", font=font, fill=(110, 108, 99))
+    canvas.paste(off_im, (0, header_h))
+    canvas.paste(on_im, (cw + 2, header_h))
+    draw.rectangle([cw, 0, cw + 1, ch + header_h], fill=(224, 222, 212))
     canvas.save(out_path, optimize=True)
-    print(f"Wrote {out_path} ({out_path.stat().st_size / 1024:.0f} KB)")
+    print(f"Wrote {out_path} ({out_path.stat().st_size / 1024:.0f} KB, {canvas.size[0]}x{canvas.size[1]})")
 
 
-def capture_live_typing(playwright, tmp_root: Path) -> dict:
-    site_dir = tmp_root / "composer-site"
+def capture_before_after_and_typing(playwright, tmp_root: Path) -> dict:
+    import http.server
+
+    site_dir = tmp_root / "editorial-site"
     site_dir.mkdir(parents=True, exist_ok=True)
-    (site_dir / "index.html").write_text(COMPOSER_HTML, encoding="utf-8")
-
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site_dir))
+    (site_dir / "compare.html").write_text(BEFORE_AFTER_HTML, encoding="utf-8")
+    (site_dir / "typing.html").write_text(TYPING_HTML, encoding="utf-8")
 
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
@@ -580,7 +468,8 @@ def capture_live_typing(playwright, tmp_root: Path) -> dict:
     httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{port}/index.html"
+    compare_url = f"http://127.0.0.1:{port}/compare.html"
+    typing_url = f"http://127.0.0.1:{port}/typing.html"
 
     lines = [
         ("line1", "Pemerintah tidak becus mengurus banjir.", 10, "tidak becus"),
@@ -589,9 +478,8 @@ def capture_live_typing(playwright, tmp_root: Path) -> dict:
         ("line4", "Hukum tajam ke bawah.", 113, "tajam ke bawah"),
         ("line5", "Kurirnya telat banget. Pemerintah tidak lambat.", 142, None),
     ]
-    total_frames = 210  # 7.0s @ 30fps
+    total_frames = 210  # 7.0 detik @ 30fps
 
-    # Precompute typing schedule & exact audio sync frames.
     key_frames: list[int] = []
     sprout_frames: list[dict] = []
     for key, text, start_f, flagged in lines:
@@ -612,47 +500,53 @@ def capture_live_typing(playwright, tmp_root: Path) -> dict:
         return state
 
     try:
-        # 1. Baseline OFF full state for docs/before-after.png
-        print("Capturing live composer (OFF)...")
-        ctx_off = launch_context(playwright, extension_on=False, profile_dir=tmp_root / "comp-off")
+        # 1. Perbandingan bersih OFF vs ON untuk docs/before-after.png.
+        print("Merekam perbandingan polos before/after...")
+        ba_vp = {"width": 680, "height": 440}
+        ctx_off = launch_context(playwright, extension_on=False, profile_dir=tmp_root / "ba-off", viewport=ba_vp, scale=2)
         try:
             page = ctx_off.new_page()
-            page.goto(url, wait_until="load")
-            page.evaluate("(s) => window.__setTypingState(s)", {**state_at(total_frames), "active": ""})
-            page.wait_for_timeout(300)
-            page.screenshot(path=str(CAPTURES_DIR / "composer_off.png"))
+            page.goto(compare_url, wait_until="load")
+            page.wait_for_timeout(250)
+            page.screenshot(path=str(tmp_root / "ba_off.png"))
         finally:
             ctx_off.close()
 
-        # 2. Extension ON live typing sequence + final ON screenshot
-        print("Capturing live composer (ON + 30fps keystroke typing)...")
-        ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "comp-on")
+        ctx_on = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "ba-on", viewport=ba_vp, scale=2)
         try:
             page = ctx_on.new_page()
-            page.goto(url, wait_until="load")
+            page.goto(compare_url, wait_until="load")
+            wait_for_sawit(page, "h2, p")
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(tmp_root / "ba_on.png"))
+        finally:
+            ctx_on.close()
+
+        make_before_after(tmp_root / "ba_off.png", tmp_root / "ba_on.png", DOCS_DIR / "before-after.png")
+
+        # 2. Klip mengetik langsung 30fps (830x431 @ 2x = 1660x862 asli).
+        print("Merekam lembar ketik langsung (ON, 30fps)...")
+        ty_vp = {"width": 830, "height": 431}
+        ctx_ty = launch_context(playwright, extension_on=True, profile_dir=tmp_root / "ty-on", viewport=ty_vp, scale=2)
+        try:
+            page = ctx_ty.new_page()
+            page.goto(typing_url, wait_until="load")
             fam = wait_for_sawit(page, "#line2, #editor")
-            print(f"  composer font={fam!r}")
+            print(f"  typing font={fam!r}")
 
             frames_dir = tmp_root / "typing-frames"
             frames_dir.mkdir(parents=True, exist_ok=True)
             for f in range(total_frames):
                 page.evaluate("(s) => window.__setTypingState(s)", state_at(f))
-                page.screenshot(path=str(frames_dir / f"frame_{f:05d}.jpg"), type="jpeg", quality=94)
+                page.screenshot(path=str(frames_dir / f"frame_{f:05d}.jpg"), type="jpeg", quality=93)
 
             page.evaluate("(s) => window.__setTypingState(s)", {**state_at(total_frames), "active": ""})
-            page.wait_for_timeout(200)
-            comp_on = CAPTURES_DIR / "composer_on.png"
-            page.screenshot(path=str(comp_on))
-            print(f"  composer_on.png red_px={count_red_pixels(comp_on)}")
+            page.wait_for_timeout(150)
+            page.screenshot(path=str(CAPTURES_DIR / "typing_end.png"))
+            print(f"  typing_end.png red_px={count_red_pixels(CAPTURES_DIR / 'typing_end.png')}")
             encode_mp4(frames_dir, CAPTURES_DIR / "live_typing.mp4")
         finally:
-            ctx_on.close()
-
-        make_before_after(
-            CAPTURES_DIR / "composer_off.png",
-            CAPTURES_DIR / "composer_on.png",
-            DOCS_DIR / "before-after.png",
-        )
+            ctx_ty.close()
     finally:
         httpd.shutdown()
 
@@ -665,13 +559,12 @@ def capture_live_typing(playwright, tmp_root: Path) -> dict:
 
 
 def capture_popup(playwright, tmp_root: Path) -> None:
-    """Render popup.html verbatim with a mocked active tab on id.wikipedia.org."""
-    print("Capturing extension popup states...")
+    """Rekam popup.html asli berbahasa Indonesia pada resolusi 2x HiDPI."""
+    print("Merekam popup ekstensi (Bahasa Indonesia, HiDPI 2x)...")
     popup_html = (ROOT_DIR / "popup.html").read_text(encoding="utf-8")
     popup_dir = tmp_root / "popup-fixture"
     popup_dir.mkdir(parents=True, exist_ok=True)
 
-    # Inject a lightweight chrome API shim before popup.js so the real popup DOM & CSS render faithfully.
     for state_name, site_checked in (("popup_on.png", True), ("popup_site_off.png", False)):
         paused = [] if site_checked else ["id.wikipedia.org"]
         shim = f"""<script>
@@ -693,7 +586,13 @@ window.chrome = {{
         (popup_dir / "popup.html").write_text(fixture, encoding="utf-8")
         shutil.copyfile(ROOT_DIR / "popup.js", popup_dir / "popup.js")
 
-        ctx = launch_context(playwright, extension_on=False, profile_dir=tmp_root / f"pop-{state_name}", viewport={"width": 292, "height": 178})
+        ctx = launch_context(
+            playwright,
+            extension_on=False,
+            profile_dir=tmp_root / f"pop-{state_name}",
+            viewport={"width": 292, "height": 180},
+            scale=2,
+        )
         try:
             page = ctx.new_page()
             page.goto((popup_dir / "popup.html").as_uri(), wait_until="load")
@@ -703,7 +602,8 @@ window.chrome = {{
             page.wait_for_timeout(120)
             out = CAPTURES_DIR / state_name
             page.screenshot(path=str(out))
-            print(f"  {state_name} ({292}x{max(150, height)})")
+            im = Image.open(out)
+            print(f"  {state_name} ({im.size[0]}x{im.size[1]})")
         finally:
             ctx.close()
 
@@ -718,13 +618,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="sawit-capture-") as td:
         tmp_root = Path(td)
         with sync_playwright() as p:
-            if not ((CAPTURES_DIR / "wiki_off.png").is_file() and (CAPTURES_DIR / "wiki_on.png").is_file()):
-                capture_wikipedia(p, tmp_root)
-            else:
-                shutil.copyfile(CAPTURES_DIR / "wiki_on.png", DOCS_DIR / "wikipedia.png")
-                print("Reusing existing wiki_off.png and wiki_on.png")
+            capture_wikipedia(p, tmp_root)
             capture_github(p, tmp_root)
-            timing = capture_live_typing(p, tmp_root)
+            timing = capture_before_after_and_typing(p, tmp_root)
             capture_popup(p, tmp_root)
 
     timing_path = CAPTURES_DIR / "timing.json"

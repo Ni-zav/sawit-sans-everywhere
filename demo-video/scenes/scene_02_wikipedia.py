@@ -1,21 +1,12 @@
-"""Scene 2 (4.5 - 11.0s): Real Wikipedia Indonesia before/after wipe reveal."""
+"""Adegan 2 (4.5 - 11.0s): Wikipedia Indonesia asli dengan sapuan sebelum/sesudah."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from fframes.compose import (
-    Composition,
-    Image,
-    Mask,
-    Position,
-    Rectangle,
-    Spring,
-    Text,
-    Tween,
-)
+from fframes.compose import Composition, Image, Mask, Position, Rectangle, Text, Tween
 
-from components import BrowserWindow, InfoCard, StatusPill, StudioBackground
+from components import EditorialBrowser, INK, MUTED, PAPER, RED
 
 DURATION = 6.5
 
@@ -26,40 +17,31 @@ def build(captures_dir: Path) -> Composition:
 
     wipe_width = Tween(
         from_value=1,
-        to_value=1440,
+        to_value=1660,
         duration=1.4,
-        start_at=1.2,
+        start_at=1.1,
         easing="ease_in_out",
     )
 
     content = Composition(
-        size=(1440, 860),
+        size=(1660, 862),
         children=(
-            Image(source=wiki_off, size=(1440, 860)),
+            Image(source=wiki_off, size=(1660, 862)),
             Composition(
-                size=(1440, 860),
-                mask=Mask(size=(wipe_width, 860), radius=0, position=(0, 0)),
-                children=(Image(source=wiki_on, size=(1440, 860)),),
+                size=(1660, 862),
+                mask=Mask(size=(wipe_width, 862), radius=0, position=(0, 0)),
+                children=(Image(source=wiki_on, size=(1660, 862)),),
             ),
-            # Red scanner line tracking the exact wipe edge (starts at 1.2s, fades out 2.6-2.85s).
+            # Garis tipis merah 3px mengikuti batas sapuan tanpa glow buatan.
             Rectangle(
-                size=(28, 860),
-                fill="#e61a1a40",
+                size=(3, 862),
+                fill=RED,
                 position=Position(
-                    x=Tween(from_value=0, to_value=1436, duration=1.4, start_at=0.0, easing="ease_in_out"),
+                    x=Tween(from_value=0, to_value=1657, duration=1.4, start_at=0.0, easing="ease_in_out"),
                     y=0,
                 ),
-                opacity=Tween(from_value=1.0, to_value=0.0, duration=0.25, start_at=1.4),
-            ).at(1.2, duration=1.65),
-            Rectangle(
-                size=(5, 860),
-                fill="#e61a1a",
-                position=Position(
-                    x=Tween(from_value=0, to_value=1436, duration=1.4, start_at=0.0, easing="ease_in_out"),
-                    y=0,
-                ),
-                opacity=Tween(from_value=1.0, to_value=0.0, duration=0.25, start_at=1.4),
-            ).at(1.2, duration=1.65),
+                opacity=Tween(from_value=1.0, to_value=0.0, duration=0.22, start_at=1.4),
+            ).at(1.1, duration=1.65),
         ),
     )
 
@@ -67,73 +49,60 @@ def build(captures_dir: Path) -> Composition:
         size=(1920, 1080),
         duration=DURATION,
         children=(
-            StudioBackground(),
-            # Scene header.
+            Rectangle(size=(1920, 1080), fill=PAPER),
             Text(
-                content="REAL WEBSITE  ·  WIKIPEDIA INDONESIA",
+                content="Di Wikipedia.",
                 font_family="Inter",
-                font_size=20,
+                font_size=34,
                 font_weight=700,
-                letter_spacing=2.0,
-                fill="#94a3b8",
+                letter_spacing=-0.8,
+                fill=INK,
                 anchor="baseline",
-                position=Position(x=340, y=68),
+                position=Position(x=130, y=58),
             ),
-            # Status badge flips from OFF -> ON right as the wipe completes.
-            StatusPill(
-                label="EXTENSION OFF",
-                bg_color="#1e293b",
-                text_color="#cbd5e1",
-                dot_color="#94a3b8",
-                width=238,
-                height=44,
-                position=Position(x=1342, y=38),
-            ).at(0.0, duration=2.45),
-            StatusPill(
-                label="SAWIT SANS ON",
-                bg_color="#e61a1a",
-                text_color="#ffffff",
-                dot_color="#ffe838",
-                border_color="#ffffff40",
-                width=238,
-                height=44,
-                position=Position(x=1342, y=38),
-            ).at(2.45, duration=DURATION - 2.45),
-            # Real framed Wikipedia window springs up, then gently zooms in after reveal.
-            BrowserWindow(
+            Text(
+                content="Ekstensi mati",
+                font_family="Inter",
+                font_size=24,
+                font_weight=400,
+                fill=MUTED,
+                anchor="baseline",
+                text_anchor="end",
+                position=Position(x=1790, y=56),
+            ).at(0.0, duration=2.4),
+            Text(
+                content="Ekstensi nyala",
+                font_family="Inter",
+                font_size=24,
+                font_weight=700,
+                fill=RED,
+                anchor="baseline",
+                text_anchor="end",
+                position=Position(x=1790, y=56),
+            ).at(2.4, duration=DURATION - 2.4),
+            EditorialBrowser(
                 url="id.wikipedia.org/wiki/Dirty_Vote",
                 content=content,
                 extension_on=True,
-                position=Position(
-                    x=240,
-                    y=Tween(
-                        from_value=148,
-                        to_value=72,
-                        duration=0.75,
-                        easing=Spring(mass=1.0, stiffness=180, damping=20),
-                    ),
-                ),
+                dark_bg=False,
+                position=Position(x=130, y=86),
                 scale=Tween(
-                    from_value=0.85,
-                    to_value=0.875,
+                    from_value=1.0,
+                    to_value=1.022,
                     duration=3.2,
-                    start_at=2.9,
+                    start_at=2.8,
                     easing="ease_in_out",
                 ),
-                opacity=Tween(from_value=0.0, to_value=1.0, duration=0.4, easing="ease_out"),
+                opacity=Tween(from_value=0.0, to_value=1.0, duration=0.3, easing="ease_out"),
             ),
-            # Bottom-right floating explanatory card aligned flush with browser right edge.
-            InfoCard(
-                title="Pure OpenType calt + COLR",
-                subtitle="Page text is untouched — zero JS text scanning.",
-                accent="#e61a1a",
-                width=490,
-                height=92,
-                position=Position(
-                    x=1090,
-                    y=Tween(from_value=996, to_value=944, duration=0.55, start_at=2.85, easing="ease_out"),
-                ),
-                opacity=Tween(from_value=0.0, to_value=1.0, duration=0.4, start_at=2.85, easing="ease_out"),
+            Text(
+                content="Teks halaman tidak diubah. Tanpa JavaScript pemindai kalimat.",
+                font_family="Inter",
+                font_size=22,
+                font_weight=400,
+                fill=MUTED,
+                anchor="baseline",
+                position=Position(x=130, y=1036),
             ),
         ),
     )

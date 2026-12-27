@@ -1,46 +1,46 @@
-# Sawit Sans Everywhere — Demo Video Project
+# Proyek Video Demo — Sawit Sans Everywhere
 
-Reproducible 1080p @ 30fps demo video built with [`fframes-py`](https://github.com/Scr44gr/fframes-py) and real Microsoft Edge browser captures running the unpacked **Sawit Sans Everywhere** extension.
+Video demo 32 detik (1080p, 30 fps) yang bisa dibangun ulang sendiri dengan [`fframes-py`](https://github.com/Scr44gr/fframes-py) dan rekaman browser Microsoft Edge asli.
 
-See [storyboard.md](storyboard.md) for the complete scene-by-scene script and audio cue sheet.
+Lihat [storyboard.md](storyboard.md) untuk arah visual dan pembagian adegan.
 
-## Prerequisites
+## Kebutuhan
 
 - Python 3.11–3.14
-- Microsoft Edge (or Chromium) with Playwright Python bindings
-- `ffmpeg` and `ffprobe` on `PATH`
+- Microsoft Edge (atau Chromium) + Playwright Python
+- `ffmpeg` dan `ffprobe` di `PATH`
 
 ```bash
 pip install fframes-py playwright pillow numpy
 ```
 
-## Build Steps
+## Cara bangun ulang
 
-1. **Capture real browser screenshots, scroll/typing clips, and `docs/` screenshots:**
+1. **Rekam halaman asli HiDPI, klip scroll/ketik, dan screenshot `docs/`:**
    ```bash
    python demo-video/capture.py
    ```
-   This also fetches Inter 4.1 TTFs into `demo-video/assets/fonts/` if missing.
+   Skrip ini juga mengunduh TTF Inter 4.1 ke `demo-video/assets/fonts/` kalau belum ada.
 
-2. **Synthesize the frame-synced 48 kHz stereo soundtrack:**
+2. **Sintesis musik & efek bunyi 48 kHz stereo:**
    ```bash
    python demo-video/audio.py
    ```
 
-3. **Preview contact sheet & keyframes (`demo-video/out/`):**
+3. **Buat contact sheet dan frame kunci PNG:**
    ```bash
    python demo-video/build.py --preview
    ```
 
-4. **Render the final 1080p MP4 (`demo-video/out/sawit-sans-everywhere-demo.mp4`):**
+4. **Render MP4 penuh 1080p (`demo-video/out/sawit-sans-everywhere-demo.mp4`):**
    ```bash
    python demo-video/build.py --render
    ```
 
-## Layout
+## Susunan folder
 
-- `capture.py` — launches Edge with `--load-extension`, captures real pages (Wikipedia Indonesia, live GitHub repo, live typing composer with Shadow DOM & code exclusion, extension popup), and updates `docs/*.png`.
-- `audio.py` — synthesizes copyright-free music and frame-synced keystroke/sprout/toggle SFX into `captures/soundtrack.wav`.
-- `components.py` — reusable `fframes.compose` components (`NotebookBackground`, `StudioBackground`, `BrowserWindow`, `StatusPill`, `PalmDivider`, `InfoCard`).
-- `scenes/` — six modular scene files (`scene_01_intro.py` through `scene_06_outro.py`).
-- `build.py` — compiles the full 34.0s composition, exports preview contact sheets/stills, and renders the final MP4.
+- `capture.py` — merekam Wikipedia Indonesia, repositori GitHub, perbandingan polos `docs/before-after.png`, lembar ketik langsung, dan popup HiDPI berbahasa Indonesia.
+- `audio.py` — menyusun musik pelog minimal dan efek bunyi tersinkron ke `captures/soundtrack.wav`.
+- `components.py` — komponen editorial (`PalmUnderline`, `PlantationHills`, `EditorialBrowser`) dengan palet `#f6f5ec` / `#0e0e0c` / `#e61a1a`.
+- `scenes/` — enam file adegan terpisah (`scene_01_intro.py` sampai `scene_06_outro.py`).
+- `build.py` — kompilasi, pratinjau contact sheet, dan render H.264 (`libopenh264` + `faststart`).

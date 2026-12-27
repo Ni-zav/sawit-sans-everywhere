@@ -1,12 +1,12 @@
-"""Synthesize the copyright-free 48 kHz stereo soundtrack and frame-synced SFX.
+"""Sintesis musik latar stereo 48 kHz bebas hak cipta dan efek bunyi tersinkron.
 
-Inspired by sawit-sans/trailer/music.py's clean pelog-flavored groove, paired with:
-- Whooshes at scene transitions
-- Tactile keystroke clicks synced to demo-video/captures/timing.json
-- Ascending chime pops the exact frame each flagged phrase sprouts red palm trees
-- Crisp toggle clicks for Scene 5's extension popup ON/OFF switches
+Terinspirasi dari alur pelog sawit-sans/trailer/music.py, ditambah:
+- Derau transisi halus di pergantian adegan
+- Ketikan tombol tersinkron dengan demo-video/captures/timing.json
+- Denting lembut tepat saat pohon sawit merah tumbuh
+- Klik sakelar saat popup berubah di Adegan 5
 
-Usage:
+Pakai:
   python demo-video/audio.py
 """
 
@@ -23,14 +23,13 @@ CAPTURES_DIR = DEMO_DIR / "captures"
 OUT_WAV = CAPTURES_DIR / "soundtrack.wav"
 
 RATE = 48_000
-DURATION = 34.0
-SCENE_TRANSITIONS = (4.5, 11.0, 17.5, 24.5, 29.5)
-SCENE4_START = 17.5
-SCENE5_START = 24.5
-POPUP_TOGGLE_OFF = SCENE5_START + 1.7
-POPUP_TOGGLE_ON = SCENE5_START + 3.3
+DURATION = 32.0
+SCENE_TRANSITIONS = (4.5, 11.0, 17.0, 24.0, 28.5)
+SCENE4_START = 17.0
+SCENE5_START = 24.0
+POPUP_TOGGLE_OFF = SCENE5_START + 1.5
+POPUP_TOGGLE_ON = SCENE5_START + 3.0
 
-# D pelog-inspired chord progression (2 seconds per bar): Dm, Bb, F, C.
 CHORDS = (
     (38, (62, 65, 69)),
     (34, (62, 65, 70)),
@@ -115,7 +114,6 @@ def build_soundtrack(timing: dict) -> np.ndarray:
     sfx = np.zeros((count, 2), dtype=np.float64)
 
     drop = SCENE_TRANSITIONS[0]
-    # Intro: rising minimalist pulse leading cleanly into Wikipedia reveal.
     for i in range(int(drop / 0.25)):
         at = i * 0.25
         lvl = 0.045 + 0.085 * (at / drop) ** 1.6
@@ -123,7 +121,6 @@ def build_soundtrack(timing: dict) -> np.ndarray:
     rise = clock(drop)
     add(music, 0.0, pad((50, 57, 62), drop) * 0.14 * np.minimum(1.0, (rise / drop) * 1.2 + 0.15))
 
-    # Main groove from Scene 2 through Scene 5.
     outro_at = SCENE_TRANSITIONS[-1]
     at = drop
     step = 0
@@ -138,7 +135,6 @@ def build_soundtrack(timing: dict) -> np.ndarray:
         at += 2.0
         step += 1
 
-    # Melody skips lightly during heavy typing to leave room for keystroke rhythm.
     for i in range(int((outro_at - drop) / 0.25)):
         t_note = drop + i * 0.25
         note = MELODY[i % len(MELODY)]
@@ -146,7 +142,6 @@ def build_soundtrack(timing: dict) -> np.ndarray:
             gain = 0.045 if SCENE4_START <= t_note < SCENE5_START else 0.095
             add(music, t_note, bell(note) * gain, 0.30 * (-1) ** i)
 
-    # Gentle percussion + subtle sidechain ducking.
     duck = np.ones(count, dtype=np.float64)
     dip = 1.0 - 0.38 * np.exp(-clock(0.36) * 10)
     for i in range(int((outro_at - drop) / BEAT)):
@@ -158,28 +153,23 @@ def build_soundtrack(timing: dict) -> np.ndarray:
         duck[start : start + len(dip)] = np.minimum(duck[start : start + len(dip)], dip[: count - start])
     music *= duck[:, None]
 
-    # Final outro sparkle chord.
     for idx, note in enumerate((62, 69, 74, 77)):
-        add(music, outro_at + 0.2 + idx * 0.08, bell(note, 2.8) * 0.11, -0.3 + idx * 0.2)
+        add(music, outro_at + 0.15 + idx * 0.08, bell(note, 2.8) * 0.11, -0.3 + idx * 0.2)
 
-    # Scene transition whooshes.
     for cut_t in SCENE_TRANSITIONS:
-        w = band_noise(rng, 0.36, 420, 4800)
+        w = band_noise(rng, 0.34, 420, 4600)
         env = np.sin(np.linspace(0, np.pi, len(w))) ** 2
-        add(sfx, cut_t - 0.18, w * env * 0.15)
+        add(sfx, cut_t - 0.17, w * env * 0.14)
 
-    # Scene 2 Wikipedia wipe shimmer.
     wipe_s = band_noise(rng, 1.4, 900, 6200)
     wipe_env = np.sin(np.linspace(0, np.pi, len(wipe_s))) ** 1.6
-    add(sfx, SCENE_TRANSITIONS[0] + 1.2, wipe_s * wipe_env * 0.08)
+    add(sfx, SCENE_TRANSITIONS[0] + 1.1, wipe_s * wipe_env * 0.075)
 
-    # Scene 4 exact frame-synced keystrokes & palm-sprout chimes.
     fps = float(timing.get("fps", 30))
-    for i, frame_idx in enumerate(timing.get("key_frames", [])):
+    for frame_idx in timing.get("key_frames", []):
         t_key = SCENE4_START + frame_idx / fps
-        if i % 2 == 0 or True:
-            tap = click(rng, low=800, high=3600, seconds=0.042)
-            add(sfx, t_key, tap * rng.uniform(0.18, 0.28), rng.uniform(-0.18, 0.18))
+        tap = click(rng, low=800, high=3600, seconds=0.042)
+        add(sfx, t_key, tap * rng.uniform(0.18, 0.28), rng.uniform(-0.18, 0.18))
 
     sprout_notes = (74, 77, 81, 86)
     for i, ev in enumerate(timing.get("sprout_frames", [])):
@@ -188,14 +178,13 @@ def build_soundtrack(timing: dict) -> np.ndarray:
         add(sfx, t_pop, pop(note) * 0.28, -0.25 + i * 0.18)
         add(sfx, t_pop + 0.04, bell(note, 0.55) * 0.12, -0.25 + i * 0.18)
 
-    # Scene 5 popup toggle clicks (OFF -> ON).
     add(sfx, POPUP_TOGGLE_OFF, click(rng, 1400, 5200, 0.028) * 0.48)
     add(sfx, POPUP_TOGGLE_OFF + 0.02, pop(65) * 0.18)
     add(sfx, POPUP_TOGGLE_ON, click(rng, 1400, 5200, 0.028) * 0.48)
     add(sfx, POPUP_TOGGLE_ON + 0.02, pop(77) * 0.22)
 
     mix = np.tanh((music + drums + sfx) * 1.15)
-    fade_len = int(1.6 * RATE)
+    fade_len = int(1.5 * RATE)
     mix[-fade_len:] *= np.linspace(1.0, 0.0, fade_len)[:, None] ** 1.6
     peak = np.abs(mix).max()
     if peak > 0:
